@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>폭설을 피하세요</title>
+  <style>
+    :root { font-family: system-ui, "Malgun Gothic", sans-serif; color: #f1f8ff; font-size: 16px; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+    body { background: #071320; }
+    button { font: inherit; cursor: pointer; touch-action: manipulation; }
+    .app { position: relative; width: min(100vw, 500px); height: 100vh; height: 100dvh; margin: auto; overflow: hidden; background: #0b2038 url("background.png") center/cover no-repeat; }
+    .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: max(20px, env(safe-area-inset-top)) 20px max(22px, env(safe-area-inset-bottom)); text-align: center; }
+    .screen::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3,13,28,.42), rgba(3,13,28,.64)); }
+    .screen > * { position: relative; }
+    .hidden { display: none !important; }
+    .logo { width: min(88%, 370px); height: auto; filter: drop-shadow(0 0 12px #8edaff); }
+    h1 { font-size: clamp(28px, 7vw, 38px); margin: 10px 0; }
+    h2 { font-size: 30px; margin: 0 0 12px; }
+    p { font-size: 17px; line-height: 1.5; margin: 8px 0; font-weight: 700; }
+    .card { width: 100%; max-width: 390px; padding: 20px; background: rgba(5,22,43,.88); border: 2px solid #83c7ed; border-radius: 20px; box-shadow: 0 12px 30px #020b1fc0; backdrop-filter: blur(5px); }
+    .primary { min-width: 170px; min-height: 58px; margin-top: 15px; padding: 10px 22px; background: #7ed2ff; color: #092247; border: 3px solid #d0efff; border-radius: 30px; font-size: 22px; font-weight: 900; box-shadow: 0 0 18px #74c9fa77; }
+    .primary:active, .control:active { transform: scale(.96); }
+    #game { display: flex; flex-direction: column; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); background-image: linear-gradient(rgba(4,13,30,.12),rgba(4,13,30,.28)),url("background.png"); }
+    #game::before { display: none; }
+    .hud { display: flex; gap: 6px; justify-content: space-between; align-items: center; width: 100%; z-index: 1; }
+    .pill { background: #071b35eb; border: 2px solid #91d9ff; border-radius: 14px; padding: 6px 8px; font-size: 17px; font-weight: 900; white-space: nowrap; box-shadow: 0 3px 12px #020b1f99; }
+    #score { font-size: 21px; }
+    #field { width: 100%; flex: 1; min-height: 0; touch-action: none; }
+    .controls { display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; min-height: 93px; z-index: 1; }
+    .control { display: flex; align-items: center; justify-content: center; border: 3px solid #9cddff; background: #102e52; border-radius: 18px; min-height: 72px; color: #effaff; font-size: 20px; font-weight: 900; user-select: none; -webkit-user-select: none; box-shadow: 0 5px 15px #020b1faa; }
+    .move { flex: 1; max-width: 110px; font-size: 31px; }
+    #rail { flex: 1.3; max-width: 150px; background: #173d61; font-size: 18px; }
+    #rail:disabled { opacity: .55; }
+    .hint { background: #071b35ed; border: 1px solid #91d9ff; border-radius: 10px; padding: 4px 8px; font-size: 16px; font-weight: 800; margin: 1px 0 4px; z-index: 1; }
+    #resultPoints { font-size: 32px; color: #9ee6ff; }
+    @media (max-height: 650px) { .controls { min-height: 72px; } .control { min-height: 58px; } .card { padding: 14px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="start" class="screen" style="background-image:url('background.png');background-size:cover;background-position:center">
+      <img class="logo" src="title_logo.png" alt="폭설을 피하세요">
+      <div class="card">
+        <h1>경비를 피해 탈출!</h1>
+        <p>왼쪽·오른쪽 버튼으로 피하고 손전등과 식량을 모으세요.</p>
+        <p>경비를 3번 만나면 실패! 계단 옆에서는 난간을 잡을 수 있어요.</p>
+        <button id="startButton" class="primary">게임 시작</button>
+      </div>
+    </section>
+    <section id="game" class="screen hidden" aria-label="게임 화면">
+      <div class="hud">
+        <div class="pill" id="score">점수 0</div>
+        <div class="pill" id="hits">경비 0/3</div>
+        <div class="pill" id="timer">남은 시간 55</div>
+      </div>
+      <canvas id="field" aria-label="복도 게임 화면"></canvas>
+      <div id="hint" class="hint" aria-live="polite">출구가 열릴 때까지 버티세요</div>
+      <div class="controls">
+        <button id="left" class="control move" aria-label="왼쪽으로 이동">◀</button>
+        <button id="rail" class="control" disabled>난간 잡기</button>
+        <button id="right" class="control move" aria-label="오른쪽으로 이동">▶</button>
+      </div>
+    </section>
+    <section id="result" class="screen hidden" style="background-image:url('background.png');background-size:cover;background-position:center">
+      <div class="card">
+        <h2 id="resultTitle">결과</h2>
+        <p id="resultReason"></p>
+        <p id="resultPoints">0점</p>
+        <button id="again" class="primary">다시 하기</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const canvas = $('field'), ctx = canvas.getContext('2d');
+      const art = {};
+      for (const name of ['player','player_run_a','player_run_b','guard','flashlight','food','stairs_rail','exit_door']) {
+        art[name] = new Image(); art[name].src = name + '.png';
+      }
+      const lanes = [0.18, 0.5, 0.82];
+      let state = null, width = 390, height = 550, frame = 0, last = 0;
+      const show = id => { for (const n of ['start','game','result']) $(n).classList.toggle('hidden', n !== id); };
+      function resize() {
+        const box = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+        width = box.width; height = box.height;
+        canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      function setHint(message) { $('hint').textContent = message; }
+      function start() {
+        cancelAnimationFrame(frame); show('game'); resize();
+        state = { lane: 1, visualLane: 1, slideVelocity: 0, facing: 1, turnUntil: 0, elapsed: 0, score: 0, hits: 0, objects: [], spawn: 0,
+          railUntil: 0, stairUntil: 0, nextStair: 13, invincibleUntil: 0,
+          exitOpen: false, exitLane: 1, exitOpenedAt: 0, ended: false };
+        setHint('출구가 열릴 때까지 버티세요'); updateHud();
+        last = performance.now(); frame = requestAnimationFrame(loop);
+      }
+      function updateHud() {
+        $('score').textContent = '점수 ' + state.score;
+        $('hits').textContent = '경비 ' + state.hits + '/3';
+        $('timer').textContent = '남은 시간 ' + Math.max(0, Math.ceil(55 - state.elapsed));
+        $('rail').disabled = !canGrabRail();
+      }
+      function canGrabRail() {
+        return state && !state.ended && !state.exitOpen &&
+          state.stairUntil > state.elapsed && state.railUntil <= state.elapsed &&
+          Math.abs(state.visualLane - 2) < .38;
+      }
+      function move(dir) {
+        if (!state || state.ended) return;
+        const next = Math.max(0, Math.min(2, state.lane + dir));
+        if (next === state.lane) return;
+        state.lane = next;
+        state.facing = dir;
+        state.turnUntil = state.elapsed + .24;
+      }
+      function grabRail() {
+        if (!canGrabRail()) return;
+        state.railUntil = state.elapsed + 1.5;
+        state.stairUntil = 0;
+        state.objects = state.objects.filter(o => o.kind !== 'guard');
+        setHint('난간 잡기! 1.5초 동안 경비가 위층으로 이동');
+        updateHud();
+      }
+      function finish(win, reason) {
+        if (state.ended) return;
+        state.ended = true;
+        if (win) state.score += 67;
+        $('resultTitle').textContent = win ? '탈출 성공!' : '탈출 실패';
+        $('resultReason').textContent = reason;
+        $('resultPoints').textContent = state.score + '점';
+        show('result'); cancelAnimationFrame(frame);
+      }
+      function spawn() {
+        if (state.exitOpen || state.railUntil > state.elapsed) return;
+        const itemKind = () => Math.random() < .5 ? 'flashlight' : 'food';
+        const addObject = (lane, kind) => state.objects.push({ lane, kind, y: -80, handled: false });
+        // 가운데 빙판 지름길은 경비가 더 자주 나타나지만 아이템도 더 많이 얻을 수 있다.
+        const lane = Math.random() < .43 ? 1 : Math.floor(Math.random() * 3);
+        const guardChance = lane === 1 ? .55 : .29;
+        addObject(lane, Math.random() < guardChance ? 'guard' : itemKind());
+        // 가끔 두 칸에 함께 나오되, 반드시 한 칸은 비워 둔다.
+        if (Math.random() < .4) {
+          const otherLanes = [0, 1, 2].filter(n => n !== lane);
+          const secondLane = otherLanes.includes(1) && Math.random() < .7
+            ? 1 : otherLanes[Math.floor(Math.random() * otherLanes.length)];
+          const secondGuardChance = secondLane === 1 ? .25 : .29;
+          addObject(secondLane, Math.random() < secondGuardChance ? 'guard' : itemKind());
+        }
+      }
+      function loop(now) {
+        if (!state || state.ended) return;
+        const dt = Math.min((now - last) / 1000, .05); last = now;
+        state.elapsed += dt;
+        // 가운데 빙판에서는 더 빨리 미끄러지고, 방향을 바꿔도 관성이 조금 남는다.
+        const onIce = state.lane === 1 || Math.abs(state.visualLane - 1) < .45;
+        state.slideVelocity += (state.lane - state.visualLane) * (onIce ? 200 : 140) * dt;
+        state.slideVelocity *= Math.exp(-(onIce ? 11 : 22) * dt);
+        state.visualLane += state.slideVelocity * dt;
+        if (state.visualLane < 0 || state.visualLane > 2) {
+          state.visualLane = Math.max(0, Math.min(2, state.visualLane));
+          state.slideVelocity = 0;
+        }
+        if (Math.abs(state.visualLane - state.lane) < .005 && Math.abs(state.slideVelocity) < .03) {
+          state.visualLane = state.lane; state.slideVelocity = 0;
+        }
+        if (state.elapsed >= state.nextStair && !state.exitOpen) {
+          state.stairUntil = state.elapsed + 3;
+          state.nextStair += 14;
+          setHint('오른쪽 계단 옆에서 난간 잡기를 누르세요');
+        }
+        if (state.stairUntil && state.elapsed > state.stairUntil) {
+          state.stairUntil = 0;
+          if (!state.exitOpen) setHint('경비를 피하고 물건을 모으세요');
+        }
+        if (state.railUntil && state.elapsed > state.railUntil) {
+          state.railUntil = 0;
+          if (!state.exitOpen) setHint('경비를 피하고 물건을 모으세요');
+        }
+        if (state.elapsed >= 43 && !state.exitOpen) {
+          state.exitOpen = true; state.objects = [];
+          state.exitOpenedAt = state.elapsed;
+          const exitChoices = [1, 2].filter(lane => lane !== state.lane);
+          state.exitLane = exitChoices[Math.floor(Math.random() * exitChoices.length)];
+          setHint('출구가 아래에 열렸어요! 문이 있는 칸으로 이동');
+        }
+        if (!state.exitOpen) {
+          state.spawn += dt;
+          if (state.spawn >= 1.35) { state.spawn -= 1.35; spawn(); }
+          const targetY = height * .73;
+          for (const o of state.objects) {
+            const speed = o.kind === 'guard'
+              ? Math.max(210, height * .44)
+              : Math.max(205, height * .42);
+            o.y += dt * speed;
+            if (!o.handled && o.y >= targetY - 16) {
+              o.handled = true;
+              if (Math.abs(o.lane - state.visualLane) < .38) {
+                if (o.kind === 'guard') {
+                  if (state.elapsed >= state.invincibleUntil && state.elapsed >= state.railUntil) {
+                    if (o.lane === 1) { finish(false, '지름길에서 경비를 만나 놀라 소리를 질렀어요.'); return; }
+                    state.hits++; state.invincibleUntil = state.elapsed + 1.4;
+                    if (state.hits >= 3) { finish(false, '경비 아저씨를 3번 만났어요.'); return; }
+                    setHint('경비와 마주쳤어요! ' + state.hits + '/3');
+                  }
+                } else {
+                  state.score += o.kind === 'flashlight' ? 5 : 10;
+                  setHint(o.kind === 'flashlight' ? '손전등 +5점' : '식량 +10점');
+                }
+              }
+            }
+          }
+          state.objects = state.objects.filter(o => !o.handled && o.y < height + 80);
+        }
+        if (state.exitOpen && state.elapsed - state.exitOpenedAt >= .2 &&
+            state.lane === state.exitLane && Math.abs(state.visualLane - state.exitLane) < .12) {
+          finish(true, '경비를 피해 학교를 탈출했어요! 출구 +67점'); return;
+        }
+        if (state.elapsed >= 55) { finish(false, '시간 안에 출구로 가지 못했어요.'); return; }
+        updateHud(); draw(); frame = requestAnimationFrame(loop);
+      }
+      function sprite(name, x, y, w, h, alpha = 1) {
+        const img = art[name]; if (!img.complete || !img.naturalWidth) return;
+        ctx.globalAlpha = alpha; ctx.drawImage(img, x-w/2, y-h/2, w, h); ctx.globalAlpha = 1;
+      }
+      function drawPlayer(x, y, alpha) {
+        const runningFrame = Math.floor(state.elapsed * 8) % 2 === 0 ? 'player_run_a' : 'player_run_b';
+        const img = art[runningFrame].naturalWidth ? art[runningFrame] : art.player;
+        if (!img.complete || !img.naturalWidth) return;
+        const moving = Math.abs(state.lane - state.visualLane) > .02;
+        const turn = Math.max(0, (state.turnUntil - state.elapsed) / .24);
+        const tilt = state.facing * (moving ? .11 : 0) + state.facing * turn * .09;
+        const bounce = Math.abs(Math.sin(state.elapsed * Math.PI * 8)) * 3;
+        function pose(px, opacity) {
+          ctx.save(); ctx.translate(px, y - bounce); ctx.rotate(tilt);
+          ctx.globalAlpha = opacity;
+          ctx.drawImage(img, -35, -48, 70, 96); ctx.restore();
+        }
+        if (moving) pose(x - state.facing * 15, alpha * .18);
+        pose(x, alpha);
+      }
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        const laneX = n => width * lanes[n], playerY = height * .73;
+        const playerX = width * (lanes[0] + state.visualLane * (lanes[1] - lanes[0]));
+        const ice = ctx.createLinearGradient(width * .34, 0, width * .66, 0);
+        ice.addColorStop(0, '#9cecff21'); ice.addColorStop(.5, '#b9f3ff42'); ice.addColorStop(1, '#9cecff21');
+        ctx.fillStyle = ice; ctx.fillRect(width * .34, 0, width * .32, height);
+        ctx.strokeStyle = '#d9f9ff80'; ctx.lineWidth = 1;
+        for (let i = 0; i < 7; i++) {
+          const y = (i * 103 + state.elapsed * 50) % height;
+          ctx.beginPath(); ctx.moveTo(width * .39, y); ctx.lineTo(width * .58, y - 16); ctx.stroke();
+        }
+        const glow = ctx.createRadialGradient(playerX, playerY - 25, 15, playerX, playerY - 25, 125);
+        glow.addColorStop(0, '#b7e9ff29'); glow.addColorStop(1, '#b7e9ff00');
+        ctx.fillStyle = glow; ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = '#e5f5ff8c';
+        for (let i = 0; i < 17; i++) {
+          const x = (i * 83 + state.elapsed * (9 + i % 4)) % width;
+          const y = (i * 137 + state.elapsed * (18 + i % 5 * 5)) % height;
+          ctx.beginPath(); ctx.arc(x, y, i % 4 === 0 ? 1.7 : 1, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.setLineDash([8, 10]); ctx.lineWidth = 2; ctx.strokeStyle = '#cae8ff77';
+        for (const split of [.34, .66]) { ctx.beginPath(); ctx.moveTo(width*split, 0); ctx.lineTo(width*split, height); ctx.stroke(); }
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#effaff'; ctx.font = 'bold 16px system-ui';
+        ctx.textAlign = 'center'; ctx.fillText('빙판 지름길', laneX(1), 26);
+        if (state.stairUntil > state.elapsed) sprite('stairs_rail', width*.82, height*.67, Math.min(145,width*.38), 97);
+        for (const o of state.objects) {
+          const size = o.kind === 'guard' ? [65,77] : [57,55];
+          sprite(o.kind, laneX(o.lane), o.y, size[0], size[1]);
+        }
+        if (state.exitOpen) {
+          sprite('exit_door', laneX(state.exitLane), playerY + 24, 98, 106);
+          ctx.fillStyle = '#effaff'; ctx.fillText('출구', laneX(state.exitLane), playerY - 45);
+        }
+        const blinking = state.invincibleUntil > state.elapsed && Math.floor(state.elapsed*8)%2 === 0;
+        drawPlayer(playerX, playerY, blinking ? .45 : 1);
+        if (state.railUntil > state.elapsed) {
+          ctx.lineWidth = 5; ctx.strokeStyle = '#239ff2';
+          ctx.beginPath(); ctx.arc(playerX, playerY, 51, 0, Math.PI*2); ctx.stroke();
+        }
+      }
+      $('startButton').addEventListener('click', start);
+      $('again').addEventListener('click', start);
+      $('left').addEventListener('click', () => move(-1));
+      $('right').addEventListener('click', () => move(1));
+      $('rail').addEventListener('click', grabRail);
+      window.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') { e.preventDefault(); move(-1); }
+        if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') { e.preventDefault(); move(1); }
+        if (e.key === ' ' || e.key.toLowerCase() === 'r') { e.preventDefault(); grabRail(); }
+      });
+      window.addEventListener('resize', () => { if (state && !state.ended) { resize(); draw(); } });
+    })();
+  </script>
+</body>
+</html>

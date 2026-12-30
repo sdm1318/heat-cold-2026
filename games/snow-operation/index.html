@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>설원 작전</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <canvas id="scene" aria-label="엄폐물이 있는 설원 작전 경기장"></canvas>
+  <header id="hud" hidden>
+    <div class="readout"><small>체력</small><span id="health">100</span></div>
+    <div class="readout"><small>남은 시간</small><span id="clock">60초</span></div>
+    <div class="readout"><small>경비 제압</small><span id="score">0 / 9</span></div>
+  </header>
+  <div id="status" role="status" hidden></div>
+  <div id="kill" role="status" hidden><span aria-hidden="true">💀</span><strong id="killText"></strong></div>
+  <div class="controls" id="controls" hidden>
+    <div class="movement" aria-label="이동">
+      <button data-move="up" aria-label="앞으로 이동">▲</button>
+      <button data-move="left" aria-label="왼쪽으로 이동">◀</button>
+      <button data-move="down" aria-label="뒤로 이동">▼</button>
+      <button data-move="right" aria-label="오른쪽으로 이동">▶</button>
+    </div>
+    <div class="actions">
+      <button id="weapon" aria-label="칼로 바꾸기">총 → 칼</button>
+      <button id="cover" aria-pressed="false">엄폐</button>
+      <button id="reload">재장전 · 5/5</button>
+    </div>
+  </div>
+  <section id="overlay" class="overlay">
+    <div class="panel">
+      <h1 id="title">설원 작전</h1>
+      <p id="description">60초 안에 경비 9명을 제압하세요. 경비의 조끼가 주황색으로 빛나면 곧 반격해요.</p>
+      <p id="keys">PC는 WASD 또는 방향키로 이동, 클릭으로 공격, 1·2로 무기 교체. 휴대폰은 화살표 버튼으로 이동하고 경비를 탭하세요.</p>
+      <button id="start">작전 시작</button>
+    </div>
+  </section>
+</main>
+<script src="assets/scene.js"></script>
+<script src="assets/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>눈길 탈출</title><style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#101b2b;color:white;font-family:system-ui,sans-serif;font-size:16px}body{display:flex;justify-content:center}.screen{position:relative;width:min(100vw,520px);height:100dvh;min-height:520px;overflow:hidden;background:#bedfeb url('title-bg.png') center/cover}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;background:linear-gradient(#0b1b3888,#0b1b38bb)}h1{font-size:clamp(38px,10vw,58px);margin:0 0 12px;text-shadow:0 3px 8px #13243d}p{line-height:1.5;margin:8px 0}.panel{background:#17243ae8;border:2px solid #c8e8f5;border-radius:22px;padding:20px;max-width:420px}button{font:700 20px system-ui;color:#17243a;background:#f59e42;border:0;border-radius:16px;padding:14px 28px;min-height:52px;cursor:pointer;box-shadow:0 4px 0 #a75c1b}button:active{transform:translateY(3px);box-shadow:none}.hidden{display:none!important}#game{position:absolute;inset:0;background:#bedfeb none center/100% 100%;touch-action:none;overflow:hidden}#game{background-repeat:no-repeat;background-size:100% 100%}#hud{position:absolute;top:env(safe-area-inset-top, 0px);left:0;right:0;padding:10px;display:flex;justify-content:space-between;gap:5px;z-index:4;font-size:18px;font-weight:800;text-shadow:0 2px 3px #000}#hud span{background:#17243ad9;border-radius:12px;padding:7px}#monster{position:absolute;width:31%;height:24%;object-fit:contain;top:10%;left:34.5%;z-index:1;transition:transform .2s}#player{position:absolute;width:22%;height:22%;object-fit:contain;top:68%;z-index:3;transition:left .14s} .object{position:absolute;width:20%;height:13%;object-fit:contain;z-index:2;transform:translate(-50%,-50%)}#notice{position:absolute;top:24%;left:5%;right:5%;z-index:6;background:#17243aef;border:2px solid #c8e8f5;border-radius:14px;padding:12px;text-align:center;font-weight:700;line-height:1.4;pointer-events:none}#controls{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;z-index:5;pointer-events:none}#controls button{pointer-events:auto;background:#17243acc;color:white;border:2px solid #c8e8f5;box-shadow:none;padding:8px 20px}#snow{position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(110deg,#fff9,transparent 28%,transparent 70%,#fff9);opacity:0}#snow.show{opacity:1}#scare{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;pointer-events:none;background:#17243ac7}#scare img{width:min(85%,380px);animation:scare .65s ease-out both;filter:drop-shadow(0 0 18px #c8e8f5)}@keyframes scare{0%{transform:scale(.2) rotate(-12deg);opacity:0}25%{transform:scale(1.15) rotate(5deg);opacity:1}50%{transform:scale(.95) rotate(-4deg)}75%{transform:scale(1.05) rotate(3deg)}100%{transform:scale(1);opacity:1}}#resultScore{font-size:32px;font-weight:900;color:#ffd28b}small{font-size:16px} #player{animation:run .32s infinite alternate ease-in-out;transform-origin:50% 85%}#monster{animation:chase .46s infinite alternate ease-in-out;transform-origin:50% 75%}@keyframes run{from{transform:translateY(0) rotate(-4deg) scaleX(.96)}to{transform:translateY(-10px) rotate(4deg) scaleX(1.04)}}@keyframes chase{from{transform:translateY(0) rotate(-3deg) scale(var(--monster-scale,1))}to{transform:translateY(-9px) rotate(3deg) scale(var(--monster-scale,1))}} #game{container-type:size}
+#player,#monster,.object{height:auto;aspect-ratio:1;translate:-50% -92%}
+#player{width:min(22cqw,19cqh);top:83%;transform-origin:50% 93%}
+#monster{width:min(26cqw,21cqh);transform-origin:50% 93%;transition:left .45s ease,top .25s ease}
+.object{width:min(21cqw,16cqh);transform-origin:50% 92%;filter:drop-shadow(0 2px 2px #17243a55)}
+#game{background:#d9eef8}
+#trail{position:absolute;inset:0;pointer-events:none;background-image:
+ radial-gradient(ellipse 8% 11% at 4% 24%,#295362 44%,#7ba1ac 48%,transparent 53%),
+ radial-gradient(ellipse 9% 13% at 96% 71%,#295362 44%,#7ba1ac 48%,transparent 53%),
+ radial-gradient(ellipse 5% 5% at 5% 55%,#effaff 55%,transparent 62%),
+ radial-gradient(ellipse 6% 6% at 95% 16%,#effaff 55%,transparent 62%),
+ repeating-linear-gradient(0deg,transparent 0 34px,#83b6cb19 35px 39px,transparent 40px 80px),
+ linear-gradient(90deg,#9ac0cf 10%,#edf9ff 10% 12%,#c8e4ef 12% 37%,#b4d7e7 37% 38%,#d6edf6 38% 62%,#b4d7e7 62% 63%,#c8e4ef 63% 88%,#edf9ff 88% 90%,#9ac0cf 90%);
+ background-size:100% 240px;background-repeat:repeat-y}
+#player{z-index:3}#monster{z-index:3;transition:left .45s ease}
+@keyframes run{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-5px) rotate(5deg)}}
+#trail{overflow:hidden;background:none}
+#trail i{position:absolute;inset:0 0 auto;height:100%;background:url('winter-trail.png') center/100% 100% no-repeat}
+.object{width:min(17cqw,13cqh);background:radial-gradient(ellipse 36% 8% at 50% 88%,#204f6c62,transparent 100%);filter:saturate(.82) drop-shadow(0 1px 2px #25485c55)}
+.object[data-kind="ice"]{width:min(21cqw,15cqh);filter:saturate(.68);background:none}
+.object[data-kind="gem"]{filter:saturate(.82) drop-shadow(0 0 4px #dcf8ff)}
+#player,#monster{animation:none}
+#monster{transform:scale(var(--monster-scale,1))}
+#monster{width:min(37cqw,29cqh);z-index:2}
+#slipScare{position:absolute;top:30%;left:0;width:65%;z-index:7;pointer-events:none;opacity:0;filter:drop-shadow(0 8px 16px #101b2baa)}
+#slipScare.from-right{left:auto;right:0}
+.object.gold{width:10px;height:10px;border-radius:50%;background:#ffd258;border:1px solid #a96613;box-shadow:0 0 5px #ffe18f;filter:none;translate:-50% -50%;pointer-events:none}
+#hud{justify-content:center}#score{font-size:23px}#hud{justify-content:flex-start;pointer-events:none}
+#monster{width:min(59cqw,39cqh);transition:left .45s ease}
+/* Winter UI */
+body{font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+.screen{background:#173856 url('winter-trail.png') center/cover}
+.overlay{background:linear-gradient(155deg,#12355550,#09233bb8);isolation:isolate}
+.overlay::before,.overlay::after{position:absolute;z-index:-1;pointer-events:none;color:#e9faff;opacity:.9;text-shadow:0 2px 8px #266083}
+.overlay::before{content:"❄";font-size:52px;top:10%;left:9%;rotate:-16deg}
+.overlay::after{content:"❄";font-size:38px;right:10%;bottom:10%;rotate:19deg}
+.panel{position:relative;width:min(100%,390px);background:linear-gradient(155deg,#234e70f5,#102a43fa);border:1px solid #b3e5fa;border-radius:26px;box-shadow:0 14px 35px #0b223b70,inset 0 0 0 4px #abcfe01c;padding:27px 18px 22px}
+.panel::before{content:"";position:absolute;pointer-events:none;left:14px;right:14px;top:-7px;height:15px;border-radius:60% 45% 50% 38%;background:#f0fbff;box-shadow:0 3px 0 #99d7ed}
+.panel::after{content:"❄";position:absolute;right:14px;top:-26px;color:#f4fcff;font-size:31px;rotate:12deg;pointer-events:none;text-shadow:0 2px 4px #317294}
+h1{letter-spacing:-.055em;font-weight:900;color:#f4fcff;text-shadow:0 3px 0 #34678b,0 5px 12px #091f36}
+.panel p{color:#ebf7ff;word-break:keep-all}
+#resultScore{color:#ffe3a2;font-variant-numeric:tabular-nums}
+#startBtn,#restart{margin-top:10px;font-family:inherit;color:#102f49;background:linear-gradient(#f4fcff,#a5e1f6);border:1px solid #def7ff;box-shadow:0 4px 0 #4b92b3}
+#startBtn::before,#restart::before{content:"❄";margin-right:8px;color:#226383}
+#score,#notice,#controls button{background:linear-gradient(#234e70f5,#112d47fa);border:1px solid #b9e7f9;color:#f1faff;box-shadow:0 3px 8px #17374e55}
+#score{border-top:3px solid #edfaff;border-radius:12px;padding:6px 11px;font-variant-numeric:tabular-nums}
+#notice{border-radius:16px}
+#controls button{min-width:60px;border-radius:15px}
+button:focus-visible{outline:3px solid #ffd885;outline-offset:4px}
+/* Snow and ice nameplates */
+.panel h1{position:relative;padding:10px 8px 13px;border:1px solid #effaff;border-radius:16px 16px 20px 20px;background:linear-gradient(155deg,#e7f8ff,#a0d4ee);box-shadow:inset 0 -5px 0 #7eb6d3,0 4px 12px #09233b55;color:#12344f;text-shadow:0 1px #ffffffaa}
+.panel h1::before{content:"";position:absolute;inset:-4px 9% auto;height:7px;border-radius:60% 30% 55% 40%;background:#f7fcff;pointer-events:none}
+.panel p{padding:7px 10px;border:1px solid #8ecae464;border-radius:12px;background:linear-gradient(135deg,#153753,#122b43)}
+.panel #resultScore{background:linear-gradient(165deg,#29567a,#102d49);border-color:#bde7fa}
+#score,#notice{background:linear-gradient(160deg,#284e70,#102c46);box-shadow:inset 0 2px 0 #edfaff99,0 3px 8px #17374e55}
+#notice{border-top:3px solid #f2fbff}
+.object.gold{width:18px;height:18px;background:none;border:0;box-shadow:none;perspective:85px}
+.gold img{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px #593d2866);animation:coin-spin .85s linear infinite,coin-float .54s ease-in-out infinite alternate}
+@keyframes coin-spin{to{rotate:y 360deg}}
+@keyframes coin-float{to{translate:0 -5px}}
+@media(prefers-reduced-motion:reduce){.gold img{animation:none}}
+.overlay{overflow-y:auto}
+.panel{margin:auto}
+.menu-actions{display:grid;gap:9px;margin-top:12px}
+.menu-actions button{margin:0}
+.winter-button{font:700 18px inherit;background:#234e70;color:#f0fbff;border:1px solid #b6e9ff;box-shadow:0 3px 0 #102d49;font-family:inherit;font-size:18px}
+#rankingList{padding-left:2.1em;margin:12px 0 16px;font-variant-numeric:tabular-nums;text-align:left}
+#rankingList li{background:#102d49;border:1px solid #6295af;border-radius:10px;padding:8px;margin:6px 0}
+.nickname-label{display:block;text-align:left;margin:12px 0 5px;font-weight:700}
+#nickname{width:100%;padding:9px 12px;border:1px solid #a6d7ed;border-radius:10px;background:#f1fbff;color:#173854;font:inherit;font-size:16px}
+#rankingList li{overflow-wrap:anywhere}
+/* Illustrated frost panels and controls */
+:root{--frost-art:url("winter-ui.png");--frost-ink:#f2fbff}
+.panel{
+  background:linear-gradient(180deg,#112c4545,#102a42a8 45%,#112c457a),var(--frost-art) center/100% 100% no-repeat;
+  border:1px solid #d4f1ffb8;box-shadow:0 15px 36px #071a2d99;
+}
+.panel::before,.panel::after{display:none}
+.panel h1,#startBtn,#restart,.winter-button{
+  background:linear-gradient(180deg,#1e4b6570,#0b243dbe),var(--frost-art) center/100% 100% no-repeat;
+  color:var(--frost-ink);text-shadow:0 2px 3px #0b2338;
+  border-color:#c5edff;
+}
+#startBtn,#restart{box-shadow:0 4px 0 #193e5b}
+#startBtn::before,#restart::before{color:#d0f5ff}
+#score,#notice,.panel #resultScore,#rankingList li{
+  background:linear-gradient(180deg,#14334a90,#102c44bb),var(--frost-art) center/100% 100% no-repeat;
+}
+#nickname{
+  background:linear-gradient(#f4fbfff2,#d9f1fcee),var(--frost-art) center/100% 100% no-repeat;
+  border-color:#acd9eb;box-shadow:inset 0 2px 4px #24577848;
+}
+
+.home-ranking{margin-top:16px}
+.home-ranking h2{margin:0 0 8px;font-size:21px}
+#homeRankingList{margin:0;padding-left:2em;text-align:left;font-variant-numeric:tabular-nums}
+#homeRankingList li{margin:4px 0;padding:5px 8px;border:1px solid #9fdbf480;border-radius:8px;background:#102d49d9;overflow-wrap:anywhere}
+.home-ranking p:empty,#rankingNote:empty,.home-ranking ol:empty{display:none}
+#game::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;box-shadow:inset 0 0 40px 8px #9c294bba;transition:opacity .22s}
+#game.close-chase::after{opacity:1}
+@media(prefers-reduced-motion:reduce){#game::after{transition:none}}
+#nightEyes{position:absolute;inset:0;z-index:4;pointer-events:none;visibility:hidden;background:radial-gradient(ellipse at 50% 62%,#06172816 15%,#050f22bd 76%,#030712e8 100%)}
+#nightEyes.show{visibility:visible}
+#nightEyes span{position:absolute;top:32%;left:12%;width:34px;height:9px;background:radial-gradient(ellipse at 6px center,#e8feff 0 2px,#85dfef 3px,transparent 6px),radial-gradient(ellipse at 28px center,#e8feff 0 2px,#85dfef 3px,transparent 6px);filter:drop-shadow(0 0 4px #6ce5ff) drop-shadow(0 0 6px #39bbff)}
+#nightEyes{z-index:8;background:#030611}
+#nightEyes span{top:50%;left:50%;width:min(88%,470px);height:18px;translate:-50% -50%;background:radial-gradient(ellipse 9px 5px at 38.5% center,#efffff 12%,#74e8ff 55%,transparent 100%),radial-gradient(ellipse 9px 5px at 61.5% center,#efffff 12%,#74e8ff 55%,transparent 100%)}
+#scare{background:#030611}
+#scare img{width:min(100%,520px);max-height:100%;object-fit:contain;filter:none;animation:face-lunge .65s ease-out both}
+@keyframes face-lunge{0%{transform:scale(.8)}25%{transform:scale(1.15)}100%{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){#scare img{animation:none}}
+#capture{position:absolute;inset:0;z-index:9;display:grid;place-items:center;pointer-events:none;background:#02050f;animation:capture-curtain .85s ease-in both}
+#capture img{width:100%;max-height:100%;object-fit:contain;animation:capture-lunge .85s ease-out both}
+@keyframes capture-curtain{0%,17%{opacity:0}35%,85%{opacity:1}100%{opacity:1}}
+@keyframes capture-lunge{0%,17%{transform:scale(.5);opacity:0}43%{transform:scale(1.17);opacity:1}75%{transform:scale(1.26);opacity:1}100%{transform:scale(1.32);opacity:0}}
+@media(prefers-reduced-motion:reduce){#capture{animation:none}#capture img{animation:capture-still .65s ease both}@keyframes capture-still{0%,100%{opacity:0}32%,75%{opacity:1}}}
+</style></head><body><main class="screen">
+<section id="start" class="overlay"><div class="panel"><h1>눈길 탈출</h1><label class="nickname-label" for="nickname">닉네임</label><input id="nickname" type="text" maxlength="12" placeholder="눈길 러너" autocomplete="nickname"><div class="menu-actions"><button id="startBtn">게임 시작</button></div><section class="home-ranking" aria-labelledby="homeRankingTitle"><h2 id="homeRankingTitle">리더보드</h2><p id="homeRankingNote"></p><ol id="homeRankingList"></ol></section></div></section>
+<section id="game" class="hidden" aria-label="게임 화면"><div id="trail" aria-hidden="true"><i></i><i></i><i></i></div><div id="hud"><span id="score">점수 0</span><span class="hidden" id="gems">결정 0/3</span><span class="hidden" id="distance">거리 3칸</span><span class="hidden" id="time">0m</span></div><img id="monster" src="winter-snow-monster.png" alt=""><img id="player" src="winter-lumi.png" alt="루미"><div id="notice" class="hidden"></div><div id="snow"></div><div id="nightEyes" aria-hidden="true"><span></span></div><div id="scare" class="hidden" aria-hidden="true"><img src="winter-snow-monster-face.png" alt=""></div><div id="capture" class="hidden" aria-hidden="true"><img src="winter-snow-monster-face.png" alt=""></div><img id="slipScare" src="winter-snow-monster.png" alt="" aria-hidden="true"></section>
+<section id="result" class="overlay hidden"><div class="panel"><h1 id="resultTitle"></h1><p id="resultScore"></p><div class="menu-actions"><button id="restart">다시 하기</button><button id="resultHome" class="winter-button">홈으로</button><button id="resultRanking" class="winter-button">랭킹 보기</button></div></div></section>
+<section id="ranking" class="overlay hidden"><div class="panel"><h1>랭킹</h1><p id="rankingNote"></p><ol id="rankingList"></ol><button id="rankingHome" class="winter-button">홈으로</button></div></section>
+</main><script>
+(()=>{'use strict';const $=id=>document.getElementById(id),game=$('game'),player=$('player'),monster=$('monster');let state,raf,last,noticeTimer;const CAMERA_FEET = 39;
+function laneX(lane) { return 25 + lane * 25; }const image={ice:'winter-ice-patch.png',food:'winter-food.png',gem:'winter-crystal.png',shoe:'winter-shoes.png'};
+function move(d){if(!state||!state.running||state.snowUntil)return;const lane=Math.max(0,Math.min(2,state.lane+d));if(lane!==state.lane)playSound('move');state.lane=lane;player.style.left=laneX(state.lane)+'%'}
+function message(t,ms=2200){$('notice').textContent=t;$('notice').classList.remove('hidden');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').classList.add('hidden'),ms)}
+function hud(){game.classList.toggle('close-chase',state.distance===1); $('score').textContent='점수 '+state.score;$('gems').textContent='결정 '+state.gems+'/3';$('distance').textContent='거리 '+state.distance+'칸';$('time').textContent=Math.floor(state.progress)+'m';monster.style.setProperty('--monster-scale',.93+(3-state.distance)*.11+(state.snowUntil?.12:0));}
+// Use the visible center of each square PNG, excluding transparent margins.
+function hitBox(el, insetX, insetY){const r=el.getBoundingClientRect(),side=Math.min(r.width,r.height),left=r.left+(r.width-side)/2,top=r.top+(r.height-side)/2;return {left:left+side*insetX,right:left+side*(1-insetX),top:top+side*insetY,bottom:top+side*(1-insetY)}}
+function overlaps(a,b){return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top}
+function spawnGold(){
+  const el=document.createElement('span');
+  el.className='object gold';
+  const icon=document.createElement('img');
+  icon.src='coin.svg'; icon.alt=''; el.appendChild(icon);
+  el.setAttribute('aria-hidden','true');
+  const worldY = state.camera + 103 - CAMERA_FEET;
+  const clear = lane => !state.objects.some(o =>
+    o.type === 'ice' && o.lane === lane && Math.abs(o.worldY - worldY) < 16);
+  const lane = [state.goldLane, state.goldLane - 1, state.goldLane + 1]
+    .find(candidate => candidate >= 0 && candidate <= 2 && clear(candidate));
+  if (lane === undefined) return;
+  state.goldLane = lane;
+  const o = {type:'gold', lane, worldY, el};
+  game.appendChild(el);
+  state.objects.push(o);
+  place(o);
+}
+function spawn(type,lane=Math.floor(Math.random()*3)){if(state.objects.filter(o=>o.type!=='gold'&&(o.type==='ice')===(type==='ice')).length>=(type==='ice'?5:1)||state.objects.some(o=>o.type!=='gold'&&o.worldY-state.camera+CAMERA_FEET>104))return false;const el=document.createElement('img');el.className='object';el.dataset.kind=type;if(type==='ice')el.style.scale=.88+Math.random()*.24;el.src=image[type];el.alt='';const o={type,lane:lane,worldY:state.camera+114-CAMERA_FEET,el};game.appendChild(el);state.objects.push(o);place(o);return true}
+function screenY(worldY) {
+  return CAMERA_FEET + worldY - state.camera;
+}
+const runningFrames = [
+  { sprite: player, stride: 'winter-lumi.png', passing: new Image(), stepTime: .095 },
+  { sprite: monster, stride: 'winter-snow-monster.png', passing: new Image(), stepTime: .12 }
+];
+runningFrames[0].passing.src = 'winter-lumi-run-pass.png';
+runningFrames[1].passing.src = 'winter-snow-monster-run-pass.png';
+
+function animateRun() {
+  for (const {sprite, stride, passing, stepTime} of runningFrames) {
+    const frame = Math.floor(state.elapsed / stepTime) % 4;
+    const usePassingPose = frame % 2 === 1 && passing.complete && passing.naturalWidth > 0;
+    const source = usePassingPose ? passing.src : stride;
+    if (sprite.getAttribute('src') !== source) sprite.src = source;
+    sprite.style.scale = frame >= 2 ? '-1 1' : '1 1';
+  }
+}
+function renderRun() {
+  animateRun();
+  const tile = Math.floor(state.camera / 100);
+  const offset = state.camera % 100;
+  Array.from(document.getElementById('trail').children).forEach((panel, index) => {
+    panel.style.top = (index * 100 - offset) + '%';
+    panel.style.scale = (tile + index) % 2 ? '1 -1' : '1 1';
+  });
+  player.style.top = screenY(state.progress) + '%';
+  const monsterFeet = Math.max(game.clientHeight * .26, monster.offsetWidth * .92 + 8);
+  monster.style.top = Math.max(game.clientHeight * screenY(state.chaser) / 100, monsterFeet) + 'px';
+  monster.style.left = (50 + (laneX(state.lane) - 50) * .57) + '%';
+}
+function place(o) {
+  const y = screenY(o.worldY);
+  o.el.style.top = y + '%';
+  o.el.style.left = laneX(o.lane) + '%';
+  o.el.style.transform = 'none';
+  return y;
+}
+let slipEffect;
+let shakeEffect;
+function impact(strong) {
+  if (navigator.vibrate) navigator.vibrate(strong ? [55, 35, 65] : 24);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  shakeEffect?.cancel();
+  const amount = strong ? 9 : 4;
+  shakeEffect = game.animate([
+    {translate:'0 0'},
+    {translate:amount + 'px -3px'},
+    {translate:-amount + 'px 3px'},
+    {translate:(amount * .5) + 'px 0'},
+    {translate:'0 0'}
+  ], {duration:strong ? 260 : 155,easing:'ease-out'});
+}
+function showSlipScare(lane) {
+  const sprite = $('slipScare');
+  const fromRight = lane === 0 || (lane === 1 && Math.random() < .5);
+  const direction = fromRight ? 1 : -1;
+  sprite.classList.toggle('from-right', fromRight);
+  slipEffect?.cancel();
+  slipEffect = sprite.animate([
+    {transform:'translateX(' + direction * 110 + '%) scale(.9)', opacity:0},
+    {transform:'translateX(' + direction * 18 + '%) scale(1.12)', opacity:1, offset:.3},
+    {transform:'translateX(' + direction * 24 + '%) scale(1)', opacity:1, offset:.57},
+    {transform:'translateX(' + direction * 110 + '%) scale(.94)', opacity:0}
+  ], {duration:520,easing:'ease-out'});
+}
+const rankingKey = 'snow-escape-ranking-v1';
+let rankings = [];
+let rankingStorage = true;
+const nicknameKey = 'snow-escape-nickname-v1';
+const defaultNickname = '눈길 러너';
+const nicknameInput = $('nickname');
+try { nicknameInput.value = (localStorage.getItem(nicknameKey) || '').slice(0,12); } catch {}
+function readNickname() {
+  const nickname = nicknameInput.value.trim().slice(0,12) || defaultNickname;
+  try { localStorage.setItem(nicknameKey,nickname); } catch {}
+  return nickname;
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(rankingKey) || '[]');
+  if (Array.isArray(saved)) rankings = saved.filter(entry =>
+    entry && Number.isFinite(entry.score) && Number.isFinite(entry.distance));
+} catch { rankingStorage = false; }
+
+function saveRecord(score, distance, nickname) {
+  rankings.push({score, distance, nickname});
+  rankings.sort((a,b) => b.score - a.score || b.distance - a.distance);
+  rankings = rankings.slice(0,5);
+  try { localStorage.setItem(rankingKey, JSON.stringify(rankings)); }
+  catch { rankingStorage = false; }
+}
+function menuScreen(id) {
+  if (id === 'start') renderRanking('homeRankingList','homeRankingNote');
+  for (const name of ['start','ranking','result','game']) {
+    $(name).classList.toggle('hidden', name !== id);
+  }
+}
+function showRanking() {
+  renderRanking('rankingList','rankingNote');
+  menuScreen('ranking');
+}
+function renderRanking(listId,noteId) {
+  const list = $(listId);
+  list.replaceChildren();
+  for (const {score,distance,nickname} of rankings) {
+    const row = document.createElement('li');
+    row.textContent = (typeof nickname === 'string' ? nickname : defaultNickname) + ' / ' + score.toLocaleString('ko-KR') + '점 / ' + distance.toLocaleString('ko-KR') + 'm';
+    list.appendChild(row);
+  }
+  const note = !rankings.length ? '아직 기록이 없어요. 첫 판을 시작해 보세요!'
+    : '';
+  $(noteId).textContent = note;
+}
+renderRanking('homeRankingList','homeRankingNote');
+$('resultRanking').onclick = showRanking;
+$('rankingHome').onclick = () => menuScreen('start');
+$('resultHome').onclick = () => menuScreen('start');
+let captureTimer;
+function showCapture() {
+  const capture = document.getElementById('capture');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  slipEffect?.cancel();
+  document.getElementById('slipScare').style.opacity = '';
+  setTimeout(() => playSound('roar'), 145);
+  if (!reduced) {
+    player.animate([
+      {rotate:'0deg'},
+      {rotate:'-19deg',translate:'-50% -80%'},
+      {rotate:'15deg',translate:'-50% -72%'}
+    ], {duration:310, easing:'ease-out'});
+  }
+  capture.classList.remove('hidden');
+  captureTimer = setTimeout(() => {
+    capture.classList.add('hidden');
+    finish(false);
+  }, reduced ? 650 : 850);
+}
+function finish(win){playSound(win?'bonus':'end');state.running=false;cancelAnimationFrame(raf);if(win)state.score+=100+state.distance*20;saveRecord(state.score,Math.floor(state.progress),state.nickname);hud();$('game').classList.add('hidden');$('result').classList.remove('hidden');$('resultTitle').textContent=win?'탈출 성공!':'잡혔어요!';$('resultScore').textContent=state.score+'점 / '+Math.floor(state.progress)+'m'}
+let gameAudio;
+function unlockGameAudio() {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  try {
+    gameAudio ??= new Audio();
+    if (gameAudio.state !== 'running') gameAudio.resume().catch(() => {});
+  } catch {}
+}
+const effects = {
+  button: ['sine', .046, [[540, 720, 0, .075]]],
+  move: ['triangle', .023, [[290, 430, 0, .06]]],
+  gold: ['sine', .055, [[880, 880, 0, .10], [1320, 1320, .045, .12]]],
+  food: ['triangle', .042, [[240, 180, 0, .065], [330, 220, .065, .08]]],
+  gem: ['sine', .042, [[659, 659, 0, .14], [988, 988, .05, .18], [1568, 1568, .10, .22]]],
+  shoe: ['square', .022, [[330, 440, 0, .07], [523, 660, .075, .09]]],
+  shield: ['triangle', .047, [[740, 370, 0, .17]]],
+  slip: ['sawtooth', .055, [[720, 135, 0, .29], [285, 78, .075, .24]]],
+  roar: ['sawtooth', .045, [[220, 640, 0, .18], [420, 159, .08, .42], [113, 52, .12, .37]]],
+  boost: ['triangle', .039, [[294, 392, 0, .105], [494, 587, .09, .13]]],
+  bonus: ['sine', .045, [[523, 523, 0, .13], [659, 659, .10, .13], [784, 784, .20, .13], [1047, 1047, .30, .20]]],
+  end: ['triangle', .049, [[392, 392, 0, .16], [294, 294, .13, .20], [196, 123, .28, .26]]]
+};
+function playSound(name) {
+  if (!gameAudio) return;
+  if (gameAudio.state === 'suspended') {
+    gameAudio.resume().then(() => {
+      if (gameAudio.state === 'running') playSound(name);
+    }).catch(() => {});
+    return;
+  }
+  if (gameAudio.state !== 'running') return;
+  const [wave, level, notes] = effects[name];
+  const now = gameAudio.currentTime;
+  for (const [from, to, delay, duration] of notes) {
+    const oscillator = gameAudio.createOscillator();
+    const volume = gameAudio.createGain();
+    const start = now + delay;
+    oscillator.type = wave;
+    oscillator.frequency.setValueAtTime(from, start);
+    oscillator.frequency.exponentialRampToValueAtTime(to, start + duration);
+    volume.gain.setValueAtTime(.001, start);
+    volume.gain.exponentialRampToValueAtTime(level * 1.8, start + .009);
+    volume.gain.exponentialRampToValueAtTime(.001, start + duration);
+    oscillator.connect(volume).connect(gameAudio.destination);
+    oscillator.start(start);
+    oscillator.stop(start + duration + .01);
+  }
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('button')) return;
+  unlockGameAudio();
+  playSound('button');
+}, true);function start(){clearTimeout(captureTimer);document.getElementById('capture').classList.add('hidden');document.getElementById('nightEyes').classList.remove('show');shakeEffect?.cancel();unlockGameAudio();swipe=null;slipEffect?.cancel();clearTimeout(noticeTimer);document.querySelectorAll('.object').forEach(e=>e.remove());$('start').classList.add('hidden');$('result').classList.add('hidden');game.classList.remove('hidden');$('notice').classList.add('hidden');$('snow').classList.remove('show');$('scare').classList.add('hidden');state={running:true,nickname:readNickname(),lane:1,score:0,gems:0,distance:3,elapsed:0,objects:[],spawnAt:1,shoeAt:5,shoe:false,slip:0,nextSnow:15+Math.random()*5,nextGem:8,foodCount:0,pattern:0,progress:0,nextGold:0,goldLane:1,camera:0,chaser:-25};game.style.backgroundPosition='center center';move(0);renderRun();hud();last=performance.now();raf=requestAnimationFrame(tick)}
+function tick(now){if(!state.running)return;let dt=Math.min((now-last)/1000,.05);last=now;
+if(state.snowUntil){
+  state.snowUntil=Math.max(0,state.snowUntil-dt);
+  if(!state.snowUntil){
+    document.getElementById('snow').classList.remove('show');
+    document.getElementById('scare').classList.add('hidden');
+  }
+  raf=requestAnimationFrame(tick);
+  return;
+}
+state.elapsed+=dt;
+const nightEyes = document.getElementById('nightEyes');
+const eyesVisible = state.elapsed >= state.nextSnow - 1 && state.elapsed < state.nextSnow;
+nightEyes.classList.toggle('show', eyesVisible);
+state.slip=Math.max(0,state.slip-dt);if(state.elapsed>=state.nextSnow){state.nextSnow=state.elapsed+15+Math.random()*5;impact(true);playSound('roar');state.snowUntil=.65;swipe=null;$('snow').classList.add('show');$('scare').classList.remove('hidden');message('눈보라 속 설귀가 나타났어요!',1000)}
+if(state.snowUntil){hud();raf=requestAnimationFrame(tick);return}const pace = Math.min(4.5, 1 + state.elapsed / 24);
+state.progress += dt * (state.slip > 0 ? 19 : 36) * pace;
+state.camera += (state.progress - state.camera) * (1 - Math.exp(-dt * 7));
+if(state.progress>=state.nextGold){spawnGold();state.nextGold=state.progress+9;}
+const chaseTarget = state.progress - (7 + state.distance * 6);
+state.chaser += Math.min(48 * pace * dt, Math.max(0, chaseTarget - state.chaser));
+renderRun();if(state.elapsed>=state.nextGem&&spawn('gem')){state.nextGem=state.elapsed+12/pace;message('얼음 결정 등장! 모아 보세요!',1100)}if(!state.shoe&&state.elapsed>=state.shoeAt&&!state.objects.some(o=>o.type==='shoe')){spawn('shoe')}if(state.elapsed>=state.spawnAt){let lane=Math.floor(Math.random()*3);state.pattern++;spawn(state.pattern%5===0?'food':'ice',lane);state.spawnAt=state.elapsed+.62/pace}
+for(let i=state.objects.length-1;i>=0;i--){let o=state.objects[i];const screenY=place(o);if(Math.abs(o.worldY-state.progress)<7&&overlaps(hitBox(player,.23,.16),hitBox(o.el,.20,.20))){if(o.type==='ice'){impact(!state.shoe);playSound('slip');if(state.shoe)playSound('shield');showSlipScare(o.lane);state.slip=state.shoe?.3:1;if(!state.shoe){state.distance--;message('미끄러졌어요! 설귀가 가까워져요.',1200)}else{state.shoe=false;state.shoeAt=state.elapsed+8/pace;message('신발을 사용했어요! 다음 빙판을 조심하세요.',1400)}}else if(o.type==='gold'){state.score+=1;playSound('gold')}else if(o.type==='food'){playSound('food');state.score+=5;state.foodCount++;if(state.foodCount%3===0){playSound('boost');state.distance=Math.min(3,state.distance+1);message('식량 3개! 설귀와 거리가 멀어졌어요!',1400)}else message('식량 '+(state.foodCount%3)+'/3',800)}else if(o.type==='gem'){playSound('gem');state.score+=10;state.gems++;if(state.gems<3)message('결정 '+state.gems+'/3! 조금만 더!',1200)}else{playSound('shoe');state.shoe=true;message('미끄럼 덜한 바닥 넓은 신발 신기',3500)}o.el.remove();state.objects.splice(i,1);if(state.distance<=0){state.running=false;hud();showCapture();return}if(state.gems>=3){playSound('bonus');state.gems=0;state.score+=100+state.distance*20;message('얼음 결정 3개! 보너스 점수!',1200)}}else if(screenY < -2){if(o.type==='shoe'&&!state.shoe)state.shoeAt=state.elapsed+8/pace;o.el.remove();state.objects.splice(i,1)}}hud();raf=requestAnimationFrame(tick)}
+let swipe = null;
+game.addEventListener('pointerdown', e => {
+  if (!state?.running || state.snowUntil || swipe || !e.isPrimary || e.button !== 0) return;
+  swipe = {id:e.pointerId, x:e.clientX};
+  game.setPointerCapture(e.pointerId);
+});
+game.addEventListener('pointerup', e => {
+  if (swipe?.id !== e.pointerId) return;
+  const dx = e.clientX - swipe.x;
+  swipe = null;
+  if (state.running && state.slip <= 0 && Math.abs(dx) > 25) move(Math.sign(dx));
+});
+function clearSwipe(e) {
+  if (swipe?.id === e.pointerId) swipe = null;
+}
+game.addEventListener('pointercancel', clearSwipe);
+game.addEventListener('lostpointercapture', clearSwipe);
+document.addEventListener('keydown',e=>{if(!state||!state.running||state.slip>0)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}});$('startBtn').onclick=start;$('restart').onclick=start})();
+</script></body></html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
